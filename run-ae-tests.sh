@@ -5,7 +5,7 @@
 # .tests.ae. Exit non-zero if any test fails.
 set -e
 
-AETHER=${AETHER_HOME:-${AETHER:-/home/paul/scm/aether}}
+AETHER=${AETHER_HOME:-${AETHER:-$HOME/.aether/current}}
 AE=$AETHER/build/ae; [ -x "$AE" ] || AE=$AETHER/bin/ae    # dev tree or release install
 ROOT=$(cd "$(dirname "$0")" && pwd)
 if [ -d "$AETHER/std" ]; then LIB="$AETHER/std:$ROOT"; else LIB="$AETHER/share/aether/std:$ROOT"; fi

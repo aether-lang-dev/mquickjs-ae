@@ -73,12 +73,15 @@ rebuild in place: aeb's timestamp cache can keep the fixed objects, and the
 test then wrongly "passes without the fix".
 
 The build nodes resolve the Aether tree with `aether_root()` in `.build.ae`.
-It reads `$MQJS_AETHER_HOME`, falls back to `/home/paul/scm/aether`, and
-passes the result to `c.aether_home(...)`. It deliberately does not read
-`AETHER_HOME`, because that names the toolchain aeb itself runs on. The
-engine therefore builds against a **dev checkout** of Aether, not just an
-installed release. Rebuild that tree (`make` in `../aether`) before
-validating against a new Aether version. aeb's own orchestrator needs
+It reads `$MQJS_AETHER_HOME` and passes it to `c.aether_home(...)`; unset,
+that is "", and the engine builds with the installed `ae` on `PATH` (the
+scripts' `AETHER_TREE` likewise defaults to `~/.aether/current`). It
+deliberately does not read `AETHER_HOME`, because that names the toolchain
+aeb itself runs on. Set it to build against a **dev checkout** of Aether, as
+CI does (the tree it builds at `ci-pins`' `AETHER_REF`); rebuild that tree
+(`make` in it) before validating against a new Aether version. There is no
+guessed default: the old one, `/home/paul/scm/aether`, was absent on most
+hosts and a stale 0.771 tree on ghostbsd (2026-11-29). aeb's own orchestrator needs
 Aether 0.758 or later on `PATH`.
 
 `run-ae-tests.sh` runs each `tests/ae/test_*.ae` with

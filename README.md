@@ -42,7 +42,7 @@ see `ci-pins` for the validated version, currently `v0.760.0`) and
 Aether 0.758 or later on `PATH`.
 
 ```sh
-export MQJS_AETHER_HOME=/path/to/aether   # default: /home/paul/scm/aether
+export MQJS_AETHER_HOME=/path/to/aether   # optional dev tree; default: the installed ae on PATH
 aeb .build.ae                 # builds target/build/bin/mqjs
 aeb example-app/.build.ae     # builds the C embedding demo
 aeb .tests.ae                 # builds both and runs the conformance gate

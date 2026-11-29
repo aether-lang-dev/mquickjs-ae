@@ -13,10 +13,12 @@ import std.string
 
 aether_root_() -> string {
     // Not AETHER_HOME: that names the toolchain aeb itself runs on (often an
-    // installed ~/.aether release), while the engine builds against a dev tree.
-    root = os.getenv("MQJS_AETHER_HOME")
-    if string.length(root) > 0 { return root }
-    return "/home/paul/scm/aether"
+    // installed ~/.aether release). MQJS_AETHER_HOME names a dev tree to build
+    // the engine against (CI sets it to the tree it builds at ci-pins'
+    // AETHER_REF). Unset, it is "": the installed toolchain on PATH, not a
+    // guessed path (a stale tree that happened to sit at the old default,
+    // /home/paul/scm/aether, built the engine with Aether 0.771 on one host).
+    return os.getenv("MQJS_AETHER_HOME")
 }
 
 aeb(cap) {

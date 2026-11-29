@@ -15,7 +15,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 UPSTREAM_REF=${UPSTREAM_REF:-7ea5399}
 # The Aether source tree the engine builds against. Not called AETHER: aeb
 # reads $AETHER as the path to the `ae` binary.
-AETHER_TREE=${MQJS_AETHER_HOME:-${AETHER_TREE:-/home/paul/scm/aether}}
+AETHER_TREE=${MQJS_AETHER_HOME:-${AETHER_TREE:-$HOME/.aether/current}}   # default: the installed release
 
 EXTRAS_URL=https://bellard.org/mquickjs/mquickjs-extras.tar.xz
 EXTRAS_SHA256=9af5cc3794831ad7c65d07bfec9babbde24b952c6c1c1702bc766545bccbb131
