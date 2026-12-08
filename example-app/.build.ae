@@ -21,7 +21,7 @@ aether_root_() -> string {
     return os.getenv("MQJS_AETHER_HOME")
 }
 
-aeb(cap) {
+aeb(cap, os) {
     bldr.build() {
         dep("gen/.build.ae")
         dep("example-app/gen/.build.ae")

@@ -72,4 +72,8 @@
 # 2026-11-28: v0.949.0 -> v0.951.0 (Aether) is a tracking-only bump again, no new primitive needed, no source change. 0.950.0 changes only the FreeBSD release (links FreeBSD base's OpenSSL and zlib) and 0.951.0 only adds contrib.xmp setters; none is used here. Verified: on ae-x64 (Linux x86_64, a 0.951.0 release install) the .tests.ae gate 17/17 PASS and run-ae-tests.sh all 17 suites pass; scripts/diff-upstream.sh was not re-run.
 # 2026-12-01: v0.951.0 -> v0.958.0 (Aether) is a tracking-only bump again, no new primitive needed, no source change. 0.958.0 only makes a typed declaration of a module-level slice var's name inside a function store into the global (as plain assignment does) instead of freeing its buffer; nothing here does that. Verified: on ae-x64 (Linux x86_64, a 0.958.0 release install) the .tests.ae gate 17/17 PASS and run-ae-tests.sh passes (rc 0); scripts/diff-upstream.sh was not re-run.
 AETHER_REF=v0.958.0
-AEB_REF=v0.347
+# v0.352 (2026-12-08): a tracking bump, no new primitive needed and no build-file
+# change. v0.352 skips up-to-date c, cpp, zig, dart and moonbit steps and works out
+# regen caps over a module's whole import closure; its floor is still Aether 0.967.0.
+# Verified: the build compiles (see the commit).
+AEB_REF=v0.352
