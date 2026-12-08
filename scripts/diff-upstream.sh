@@ -6,6 +6,8 @@
 #   scripts/diff-upstream.sh               # vs upstream C
 #   scripts/diff-upstream.sh --ref HEAD~3  # vs an earlier port commit
 #   scripts/diff-upstream.sh --keep        # keep outputs in target/diff/
+#   MQJS_UPSTREAM_TREE=DIR scripts/diff-upstream.sh   # upstream C from an
+#       unpacked `git archive 7ea5399` instead of history (no .git, e.g. a lane)
 #
 # Corpus: tests/diff/*.js (generated number/math cases, tens of thousands of
 # lines) plus the deterministic conformance scripts. Known, intentional
@@ -24,7 +26,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --ref) REF=$2; shift 2 ;;
         --keep) KEEP=1; shift ;;
-        -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
         *) die "unknown argument: $1" ;;
     esac
 done
@@ -80,8 +82,8 @@ for h in cutils.h dtoa.h libm.h list.h softfp_template.h softfp_template_icvt.h;
     ln -sf "$ROOT/$h" "$C/$h"
 done
 # helpers the test drivers link: upstream's cutils.c / libm.c from the ref tree
-git -C "$ROOT" show "$UPSTREAM_REF:cutils.c" > "$C/cutils.c"
-git -C "$ROOT" show "$UPSTREAM_REF:libm.c" > "$C/libm_upstream.c"
+upstream_file cutils.c > "$C/cutils.c"
+upstream_file libm.c > "$C/libm_upstream.c"
 # u32toa & co moved from dtoa.c into Aether (ae/dtoa.ae): link the real port code
 aeb_env
 # (--with=extern: dtoa.ae declares C externs, which --emit=lib refuses

@@ -7,6 +7,12 @@
 #                             target/ref/<commit>; sets REF_MQJS / REF_EXAMPLE.
 #                             Upstream C commits build with their own Makefile,
 #                             port commits with aeb.
+#                             With MQJS_UPSTREAM_TREE set, an unpacked tree of
+#                             UPSTREAM_REF (`git archive 7ea5399`) stands in
+#                             for the worktree, so a checkout with no .git (a
+#                             lab lane: aelane does not sync .git) can still
+#                             diff against upstream C.
+#   upstream_file <name>      print <name> from UPSTREAM_REF's tree
 #   fetch_extras              download + verify Bellard's mquickjs-extras
 #                             (dtoa/libm tests, Octane) into target/extras;
 #                             sets EXTRAS
@@ -39,11 +45,36 @@ build_port() {
     PORT_EXAMPLE="$ROOT/target/build/example-app/bin/example"
 }
 
+# No .git here (a lab lane) and no MQJS_UPSTREAM_TREE: say how to supply one.
+need_git_() {
+    git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1 && return 0
+    die "no .git in $ROOT, so $1 cannot be read from history; unpack upstream
+C into a directory and point MQJS_UPSTREAM_TREE at it, e.g. on the Mac:
+  git -C mquickjs-ae archive $UPSTREAM_REF | ssh HOST 'mkdir -p DIR && tar -x -C DIR'"
+}
+
+upstream_file() {
+    if [ -n "${MQJS_UPSTREAM_TREE:-}" ]; then
+        cat "$MQJS_UPSTREAM_TREE/$1" || die "no $1 in MQJS_UPSTREAM_TREE ($MQJS_UPSTREAM_TREE)"
+    else
+        need_git_ "$UPSTREAM_REF:$1"
+        git -C "$ROOT" show "$UPSTREAM_REF:$1"
+    fi
+}
+
 build_ref() {
     ref=$1
-    sha=$(git -C "$ROOT" rev-parse --short=12 "$ref^{commit}") \
-        || die "unknown commit: $ref"
-    wt="$ROOT/target/ref/$sha"
+    if [ -n "${MQJS_UPSTREAM_TREE:-}" ] && [ "$ref" = "$UPSTREAM_REF" ]; then
+        [ -f "$MQJS_UPSTREAM_TREE/mquickjs.c" ] \
+            || die "MQJS_UPSTREAM_TREE ($MQJS_UPSTREAM_TREE) is not an upstream C tree (no mquickjs.c)"
+        sha=$UPSTREAM_REF
+        wt=$(cd "$MQJS_UPSTREAM_TREE" && pwd)
+    else
+        need_git_ "commit $ref"
+        sha=$(git -C "$ROOT" rev-parse --short=12 "$ref^{commit}") \
+            || die "unknown commit: $ref"
+        wt="$ROOT/target/ref/$sha"
+    fi
     if [ ! -d "$wt" ]; then
         mkdir -p "$ROOT/target/ref"
         git -C "$ROOT" worktree add --detach -q "$wt" "$sha" \
